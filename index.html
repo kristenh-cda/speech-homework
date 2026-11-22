@@ -909,6 +909,7 @@
                 const logRef = await addDoc(collection(db, 'clients', activeClient.id, 'logs'), {
                     date: new Date().toISOString(),
                     isFeedback: false,
+                    read: false,
                     durationSeconds: 0,
                     wordsCompleted: 0,
                     words: []
@@ -1162,19 +1163,24 @@
                 allClients = [];
                 snap.forEach(d => allClients.push({ id: d.id, ...d.data() }));
 
-                // Fetch unread note counts for each client in parallel
+                // Fetch unread note counts and unread practice session counts for each client
                 const unreadCounts = {};
                 await Promise.all(allClients.map(async (c) => {
                     try {
                         const logsSnap = await getDocs(collection(db, 'clients', c.id, 'logs'));
-                        let unread = 0;
+                        let unreadNotes = 0;
+                        let unreadSessions = 0;
                         logsSnap.forEach(ld => {
                             const lData = ld.data();
-                            if (lData.isFeedback && !lData.read) unread++;
+                            if (lData.isFeedback) {
+                                if (!lData.read) unreadNotes++;
+                            } else {
+                                if (!lData.read) unreadSessions++;
+                            }
                         });
-                        unreadCounts[c.id] = unread;
+                        unreadCounts[c.id] = { notes: unreadNotes, sessions: unreadSessions };
                     } catch (e) {
-                        unreadCounts[c.id] = 0;
+                        unreadCounts[c.id] = { notes: 0, sessions: 0 };
                     }
                 }));
                 
@@ -1183,7 +1189,7 @@
                 
                 allClients.forEach(c => {
                     const displayEmoji = normalizeEmoji(c.emoji);
-                    const unread = unreadCounts[c.id] || 0;
+                    const clientUnread = unreadCounts[c.id] || { notes: 0, sessions: 0 };
 
                     let totalAssignedWords = 0;
                     if (c.wordLists && Array.isArray(c.wordLists)) {
@@ -1199,7 +1205,8 @@
                         <div>
                             <div class="flex items-center gap-2 flex-wrap">
                                 <p class="font-display font-bold text-lg text-slate-800">${c.name}</p>
-                                ${unread > 0 ? `<span class="bg-rose-500 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shadow-xs">💬 ${unread} unread</span>` : ''}
+                                ${clientUnread.notes > 0 ? `<span class="bg-rose-500 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shadow-xs">💬 ${clientUnread.notes} unread</span>` : ''}
+                                ${clientUnread.sessions > 0 ? `<span class="bg-sky-600 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shadow-xs">🎯 ${clientUnread.sessions} practiced</span>` : ''}
                             </div>
                             <p class="text-xs text-slate-400 font-semibold mt-0.5">${totalAssignedWords} ${totalAssignedWords === 1 ? 'word' : 'words'} assigned</p>
                         </div>
@@ -1434,8 +1441,8 @@
 
                 logs.forEach(l => {
                     const div = document.createElement('div');
+                    const isUnread = !l.read;
                     if (l.isFeedback) {
-                        const isUnread = !l.read;
                         div.className = isUnread
                             ? "bg-amber-50/80 border border-amber-300 p-3.5 rounded-2xl"
                             : "bg-slate-50 border border-slate-100 p-3.5 rounded-2xl";
@@ -1453,11 +1460,20 @@
                             <p class="text-xs font-semibold text-slate-700">${l.message}</p>
                         `;
                     } else {
-                        div.className = "bg-slate-50 border border-slate-100 p-3.5 rounded-2xl";
+                        div.className = isUnread
+                            ? "bg-sky-50/80 border border-sky-300 p-3.5 rounded-2xl"
+                            : "bg-slate-50 border border-slate-100 p-3.5 rounded-2xl";
                         div.innerHTML = `
-                            <div class="flex justify-between items-center mb-1">
-                                <span class="font-bold text-slate-600 text-xs">${new Date(l.date).toLocaleString()}</span>
-                                <span class="text-[10px] font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-lg">${l.durationSeconds} sec</span>
+                            <div class="flex justify-between items-center mb-1 gap-2 flex-wrap">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-sky-800 text-xs">🎯 Practice Session</span>
+                                    ${isUnread ? `<span class="bg-sky-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">Unread</span>` : `<span class="text-[10px] text-emerald-600 font-bold">✓ Read</span>`}
+                                </div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-[10px] text-slate-400 font-semibold">${new Date(l.date).toLocaleString()}</span>
+                                    <span class="text-[10px] font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-lg">${l.durationSeconds} sec</span>
+                                    ${isUnread ? `<button type="button" onclick="markNoteAsRead('${clientId}', '${l.id}')" class="bg-sky-600 hover:bg-sky-700 text-white font-bold text-[11px] px-2.5 py-1 rounded-lg shadow-xs transition-colors">Mark as Read</button>` : ''}
+                                </div>
                             </div>
                             <p class="text-xs text-slate-500 font-medium">Practiced: <span class="font-bold text-slate-700">${l.words ? l.words.join(', ') : ''}</span></p>
                         `;
