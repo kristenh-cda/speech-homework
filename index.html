@@ -29,34 +29,57 @@
         
         /* Vibrant Translucent Bubble Prize Animations */
         @keyframes floatBubble { 
-            0% { transform: translateY(110vh) scale(0.8) rotate(0deg); opacity: 0.9; } 
-            85% { opacity: 0.9; }
-            100% { transform: translateY(-25vh) scale(1.2) rotate(360deg); opacity: 0; } 
+            0% { transform: translateY(0) scale(0.9) rotate(0deg); opacity: 0.95; } 
+            88% { opacity: 0.95; }
+            100% { transform: translateY(calc(-100vh - 220px)) scale(1.12) rotate(360deg); opacity: 0; } 
         }
         .prize-bubble { 
-            animation: floatBubble 11s linear infinite; 
+            animation: floatBubble 9s linear infinite; 
+            animation-fill-mode: backwards;
             position: absolute; 
+            bottom: -120px;
             cursor: pointer; 
             pointer-events: auto;
+            touch-action: manipulation;
             user-select: none; 
             border-radius: 50%; 
-            box-shadow: inset -10px -10px 25px rgba(0, 0, 0, 0.1), inset 10px 10px 25px rgba(255, 255, 255, 0.6), 0 5px 15px rgba(0,0,0,0.1); 
-            border: 1px solid rgba(255,255,255,0.4); 
+            box-shadow: inset -10px -10px 25px rgba(0, 0, 0, 0.1), inset 10px 10px 25px rgba(255, 255, 255, 0.65), 0 5px 15px rgba(0,0,0,0.1); 
+            border: 1.5px solid rgba(255,255,255,0.55); 
             backdrop-filter: blur(2px);
             display: flex; 
             align-items: center; 
             justify-content: center; 
             z-index: 100;
+            will-change: transform;
+        }
+        @keyframes popRing {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0.9; }
+            100% { transform: translate(-50%, -50%) scale(1.9); opacity: 0; }
+        }
+        .bubble-pop-ring {
+            position: fixed;
+            border-radius: 50%;
+            border: 3px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 0 12px rgba(129, 140, 248, 0.5);
+            pointer-events: none;
+            z-index: 105;
+            animation: popRing 0.32s ease-out forwards;
         }
         
-        @keyframes sillyDance { 0% { transform: translateY(0) rotate(0deg) scale(1); } 25% { transform: translateY(-20px) rotate(-15deg) scale(1.1); } 50% { transform: translateY(0) rotate(0deg) scale(1); } 75% { transform: translateY(-20px) rotate(15deg) scale(1.1); } 100% { transform: translateY(0) rotate(0deg) scale(1); } }
+        @keyframes sillyDance { 
+            0% { transform: translateY(0) rotate(0deg) scale(1); } 
+            25% { transform: translateY(-20px) rotate(-15deg) scale(1.1); } 
+            50% { transform: translateY(0) rotate(0deg) scale(1); } 
+            75% { transform: translateY(-20px) rotate(15deg) scale(1.1); } 
+            100% { transform: translateY(0) rotate(0deg) scale(1); } 
+        }
         .dancing-char { animation: sillyDance 0.8s infinite; font-size: 8rem; cursor: pointer; user-select: none; }
     </style>
 </head>
 <body class="h-screen w-screen flex flex-col m-0 p-0 select-none text-slate-700">
 
     <!-- HEADER -->
-    <header class="bg-indigo-600 text-white p-4 text-center relative shadow-md z-40 flex items-center justify-between px-6">
+    <header class="bg-indigo-600 text-white p-4 text-center relative shadow-md z-40 flex items-center justify-between px-6 shrink-0">
         <h1 id="header-title" class="text-xl sm:text-2xl font-display font-bold tracking-wide">Speech Practice</h1>
         <button id="logout-btn" onclick="logout()" class="hide bg-white/20 hover:bg-white/30 rounded-xl px-4 py-1.5 font-bold text-sm transition-colors shadow-sm">Logout</button>
     </header>
@@ -221,15 +244,15 @@
         </div>
 
         <!-- 5. PRACTICE COMPLETE -->
-        <div id="screen-practice-complete" class="hide flex-col items-center justify-center w-full h-full animate-fade-in text-center relative overflow-visible bg-transparent">
+        <div id="screen-practice-complete" class="hide flex-col items-center justify-center w-full h-full text-center relative overflow-visible bg-transparent">
             <!-- Prize container -->
-            <div id="prize-container" class="fixed inset-0 z-[60] flex items-center justify-center pointer-events-none"></div>
+            <div id="prize-container" class="fixed inset-0 z-[60] overflow-hidden pointer-events-none"></div>
             
             <div class="absolute top-4 right-4 z-[110]">
                 <button onclick="navigate('parentDashboard')" class="bg-white hover:bg-slate-50 text-slate-700 font-bold px-5 py-2.5 rounded-2xl shadow-sm border border-slate-200 transition-transform active:scale-95 text-sm">Back to Home</button>
             </div>
 
-            <div id="practice-complete-content" class="z-40 pointer-events-none p-8">
+            <div id="practice-complete-content" class="z-40 pointer-events-none p-8 animate-fade-in">
                 <div class="text-6xl mb-4 animate-bounce">🎉</div>
                 <h2 class="font-display text-4xl sm:text-5xl font-bold text-indigo-600 mb-2">Great Job!</h2>
                 <p class="text-xl sm:text-2xl text-slate-600 font-semibold">You finished this list!</p>
@@ -322,9 +345,9 @@
                         <div>
                             <label class="block text-xs text-slate-400 font-bold uppercase tracking-wider mb-1">Completion Reward</label>
                             <select id="edit-list-prize" onchange="updateCurrentListPrize()" class="w-full bg-white border-2 border-slate-100 rounded-2xl px-3 py-2 font-bold text-slate-700 outline-none text-sm">
+                                <option value="none" selected>None</option>
                                 <option value="bubbles">Bubbles</option>
                                 <option value="dance">Dance Party</option>
-                                <option value="none">None</option>
                             </select>
                         </div>
                     </div>
@@ -616,6 +639,41 @@
             ]}
         ];
 
+        const getImgUrl = (item) => {
+            const soundId = item.soundId || 'r';
+            const subId = item.subcategoryId || `${soundId}-initial`;
+            const category = subId.startsWith(`${soundId}-`) ? subId.slice(soundId.length + 1) : subId;
+            const cleanWord = encodeURIComponent((item.word || '').toLowerCase());
+
+            if (item.groupId) {
+                if (item.groupId === 'r-medial-wr') {
+                    return `${IMAGE_BASE_URL}/${soundId}/${category}/w+r/${cleanWord}.svg`;
+                }
+                const soundObj = DICTIONARY.find(s => s.id === soundId);
+                const subObj = soundObj && soundObj.subcategories ? soundObj.subcategories.find(sub => sub.id === subId) : null;
+                const grpObj = subObj && subObj.groups ? subObj.groups.find(g => g.id === item.groupId) : null;
+                const grpFolder = grpObj
+                    ? grpObj.label.replace(/\//g, '').trim()
+                    : (item.groupId.startsWith(`${subId}-`) ? item.groupId.slice(subId.length + 1) : item.groupId);
+                return `${IMAGE_BASE_URL}/${soundId}/${category}/${encodeURIComponent(grpFolder)}/${cleanWord}.svg`;
+            }
+
+            return `${IMAGE_BASE_URL}/${soundId}/${category}/${cleanWord}.svg`;
+        };
+
+        const getFallbackSvg = (word) => {
+            const safeWord = (word || '').replace(/[<>&"']/g, '');
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" rx="28" fill="#EEF2FF"/><text x="120" y="112" text-anchor="middle" font-size="42" fill="#6366F1">🗣️</text><text x="120" y="154" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="700" font-size="22" fill="#4338CA">${safeWord}</text></svg>`;
+            return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+        };
+
+        const getLocalDateStr = (d = new Date()) => {
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        };
+
         window.navigate = (screenId) => {
             if (emojiPickerWindow) {
                 emojiPickerWindow.remove();
@@ -630,6 +688,7 @@
             
             const mainContent = document.getElementById('main-content');
             const appFooter = document.getElementById('app-footer');
+            const countBadge = document.getElementById('practiced-count-badge');
             
             if (screenId === 'practiceSession' || screenId === 'practiceComplete') {
                 mainContent.classList.remove('p-6', 'sm:p-8', 'overflow-y-auto');
@@ -639,6 +698,13 @@
                 mainContent.classList.add('p-6', 'sm:p-8', 'overflow-y-auto');
                 mainContent.classList.remove('p-0', 'overflow-hidden');
                 if (appFooter) appFooter.classList.remove('hide');
+            }
+
+            if (activeClient && activeClient.show100WordsToggle && ['parentDashboard', 'practiceSession', 'practiceComplete'].includes(screenId)) {
+                countBadge.classList.remove('hide');
+                document.getElementById('practiced-count-text').innerText = activeClient.wordCount100 || 0;
+            } else {
+                countBadge.classList.add('hide');
             }
             
             if (['parentLogin', 'clinicianLogin'].includes(screenId)) {
@@ -652,6 +718,20 @@
                 els.headerTitle.innerText = "Speech Practice";
                 els.logoutBtn.classList.remove('hide');
             }
+
+            if (screenId === 'parentDashboard' && activeClient) {
+                renderParentDashboard();
+            }
+
+            if (screenId !== 'practiceComplete') {
+                const prizeContainer = document.getElementById('prize-container');
+                if (prizeContainer) prizeContainer.innerHTML = '';
+                if (confettiAnimFrame) {
+                    cancelAnimationFrame(confettiAnimFrame);
+                    confettiAnimFrame = null;
+                }
+                confettiParticles = [];
+            }
         };
 
         const showLoading = (show) => {
@@ -659,146 +739,193 @@
             else els.loading.classList.add('hide');
         };
 
+        const formatDuration = (seconds) => {
+            const totalSeconds = Math.max(0, Math.round(Number(seconds) || 0));
+            const mins = Math.floor(totalSeconds / 60);
+            const secs = totalSeconds % 60;
+            return `${mins}:${String(secs).padStart(2, '0')}`;
+        };
+
         window.logout = () => {
             activeClient = null;
             currentUserRole = null;
-            document.getElementById('practiced-count-badge').classList.add('hide');
+            selectedLoginEmoji = null;
+            document.getElementById('parent-name-input').value = '';
+            document.getElementById('clinician-user').value = '';
+            document.getElementById('clinician-pass').value = '';
+            buildLoginEmojiGrid();
             navigate('parentLogin');
         };
 
         const buildLoginEmojiGrid = () => {
             const grid = document.getElementById('parent-emoji-grid');
-            if(!grid) return;
+            if (!grid) return;
             grid.innerHTML = '';
             EmojisList.forEach(emoji => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = "text-3xl bg-white hover:bg-indigo-50 rounded-2xl p-3 transition-all duration-200 border-2 border-transparent focus:outline-none shadow-xs";
+                const isSelected = selectedLoginEmoji === emoji;
+                btn.className = `text-3xl sm:text-4xl p-2.5 rounded-2xl transition-all flex items-center justify-center ${
+                    isSelected 
+                        ? 'bg-indigo-100 ring-4 ring-indigo-500 scale-105 shadow-sm' 
+                        : 'bg-white hover:bg-indigo-50/70 border border-slate-100'
+                }`;
                 btn.innerText = emoji;
                 btn.onclick = () => {
-                    Array.from(grid.children).forEach(c => {
-                        c.classList.remove('border-indigo-600', 'bg-indigo-50', 'scale-110', 'shadow-md');
-                        c.classList.add('bg-white');
-                    });
-                    btn.classList.remove('bg-white');
-                    btn.classList.add('border-indigo-600', 'bg-indigo-50', 'scale-110', 'shadow-md');
                     selectedLoginEmoji = emoji;
+                    buildLoginEmojiGrid();
                 };
                 grid.appendChild(btn);
             });
         };
 
         window.handleParentLogin = async () => {
-            const name = document.getElementById('parent-name-input').value.trim().toLowerCase();
-            if (!name || !selectedLoginEmoji) {
-                showModal("Login Error", "Please enter a name and select an emoji password.");
+            const rawName = document.getElementById('parent-name-input').value.trim();
+            if (!rawName) {
+                showModal("Oops!", "Please enter your child's first name.");
+                return;
+            }
+            if (!selectedLoginEmoji) {
+                showModal("Pick an Emoji!", "Tap your secret picture password emoji before logging in.");
                 return;
             }
 
             showLoading(true);
             try {
-                const querySnapshot = await getDocs(collection(db, 'clients'));
+                const snap = await getDocs(collection(db, 'clients'));
                 let foundClient = null;
-                
-                querySnapshot.forEach((doc) => {
-                    const data = doc.data();
-                    // Treat any legacy emoji records as their updated counterparts
-                    const normalizedEmoji = normalizeEmoji(data.emoji);
-                    if (data.name.toLowerCase() === name && normalizedEmoji === selectedLoginEmoji) {
-                        foundClient = { id: doc.id, ...data, emoji: normalizedEmoji };
+                snap.forEach(docSnap => {
+                    const data = docSnap.data();
+                    if ((data.name || '').trim().toLowerCase() === rawName.toLowerCase() &&
+                        normalizeEmoji(data.emoji) === selectedLoginEmoji) {
+                        foundClient = { id: docSnap.id, ...data };
                     }
                 });
 
-                if (foundClient) {
-                    activeClient = foundClient;
-                    currentUserRole = 'parent';
-                    document.getElementById('dash-child-name').innerText = foundClient.name;
-                    
-                    if (foundClient.assignments && (!foundClient.wordLists || foundClient.wordLists.length === 0)) {
-                        foundClient.wordLists = [{ id: 'legacy', name: 'My Words', assignments: foundClient.assignments, prize: 'bubbles' }];
-                    }
-                    
-                    if (activeClient.show100WordsToggle) {
-                        document.getElementById('practiced-count-badge').classList.remove('hide');
-                        document.getElementById('practiced-count-text').innerText = activeClient.wordCount100 || 0;
-                    } else {
-                        document.getElementById('practiced-count-badge').classList.add('hide');
-                    }
-                    
-                    if (foundClient.note) {
-                        document.getElementById('dash-note-container').classList.remove('hide');
-                        document.getElementById('dash-note-container-no-note').classList.add('hide');
-                        document.getElementById('dash-note-text').innerText = foundClient.note;
-                    } else {
-                        document.getElementById('dash-note-container').classList.add('hide');
-                        document.getElementById('dash-note-container-no-note').classList.remove('hide');
-                    }
-                    
-                    await renderWeeklyTracker();
-                    renderParentWordLists();
-                    navigate('parentDashboard');
-                } else {
-                    showModal("Login Error", "Account not found or password incorrect.");
+                if (!foundClient) {
+                    showLoading(false);
+                    showModal("Not Found", "We couldn't match that name and secret emoji. Double-check both and try again!");
+                    return;
                 }
-            } catch (error) {
-                console.error("Login error", error);
-                showModal("System Error", "Could not connect to database.");
+
+                activeClient = foundClient;
+                currentUserRole = 'parent';
+                document.getElementById('dash-child-name').innerText = foundClient.name;
+
+                if (foundClient.assignments && (!foundClient.wordLists || foundClient.wordLists.length === 0)) {
+                    foundClient.wordLists = [{ id: 'legacy', name: 'My Words', assignments: foundClient.assignments, prize: 'none', cardsPerPage: 1, selectedOnly: false }];
+                }
+
+                if (activeClient.show100WordsToggle) {
+                    document.getElementById('practiced-count-text').innerText = activeClient.wordCount100 || 0;
+                    document.getElementById('practiced-count-badge').classList.remove('hide');
+                } else {
+                    document.getElementById('practiced-count-badge').classList.add('hide');
+                }
+
+                navigate('parentDashboard');
+            } catch (err) {
+                console.error(err);
+                showModal("Connection Error", "Could not log in right now. Please check your internet connection.");
             }
             showLoading(false);
         };
 
-        const renderWeeklyTracker = async () => {
-            const trackerSection = document.getElementById('weekly-tracker-section');
+        const renderWeeklyTracker = () => {
+            const section = document.getElementById('weekly-tracker-section');
             const daysContainer = document.getElementById('weekly-tracker-days');
-            
-            if (!activeClient.showWeeklyTracker) {
-                trackerSection.classList.add('hide');
+            if (!activeClient || !activeClient.showWeeklyTracker) {
+                section.classList.add('hide');
                 return;
             }
-            trackerSection.classList.remove('hide');
+
+            section.classList.remove('hide');
             daysContainer.innerHTML = '';
 
-            const sessionDay = activeClient.sessionDay || 'tuesday';
-            const dayMap = { sunday: 0, monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6 };
-            const sessionDayIndex = dayMap[sessionDay];
-            let daysList = [0, 1, 2, 3, 4, 5, 6];
+            const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+            const shortLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const resetDayName = (activeClient.sessionDay || 'monday').toLowerCase();
+            const resetDayIndex = Math.max(0, dayNames.indexOf(resetDayName));
 
-            let logs = [];
-            try {
-                const logsSnap = await getDocs(collection(db, 'clients', activeClient.id, 'logs'));
-                logsSnap.forEach(d => logs.push(d.data()));
-            } catch(e) { console.error(e); }
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const todayDow = today.getDay();
+            const diffFromReset = (todayDow - resetDayIndex + 7) % 7;
+            const cycleStart = new Date(today);
+            cycleStart.setDate(today.getDate() - diffFromReset);
 
-            const now = new Date();
-            let currentDayOfWeek = now.getDay();
-            let daysSinceSession = (currentDayOfWeek - sessionDayIndex + 7) % 7;
-            let currentWeekSessionDate = new Date(now);
-            currentWeekSessionDate.setDate(now.getDate() - daysSinceSession);
-            currentWeekSessionDate.setHours(0,0,0,0);
+            const practicedSet = new Set(activeClient.practiceDates || []);
+            const todayStr = getLocalDateStr(today);
 
-            const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(cycleStart);
+                d.setDate(cycleStart.getDate() + i);
+                const dateStr = getLocalDateStr(d);
+                const dow = d.getDay();
+                const isDone = practicedSet.has(dateStr);
+                const isToday = dateStr === todayStr;
 
-            daysList.forEach(dIndex => {
-                let targetDate = new Date(currentWeekSessionDate);
-                let diffFromSession = (dIndex - sessionDayIndex + 7) % 7;
-                targetDate.setDate(currentWeekSessionDate.getDate() + diffFromSession);
-                
-                const dateStringStr = targetDate.toDateString();
-                const practicedCount = logs.filter(l => {
-                    if (l.isFeedback) return false;
-                    const lDate = new Date(l.date);
-                    return lDate.toDateString() === dateStringStr;
-                }).reduce((acc, l) => acc + (l.wordsCompleted || (l.words ? l.words.length : 0)), 0);
-
-                const isChecked = practicedCount >= 2;
-
-                const dayCard = document.createElement('div');
-                dayCard.className = `flex flex-col items-center justify-center p-2 rounded-2xl border ${isChecked ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-100 text-slate-400'}`;
-                dayCard.innerHTML = `
-                    <span class="text-[10px] sm:text-xs font-bold uppercase">${dayNames[dIndex]}</span>
-                    <span class="text-base sm:text-lg mt-1">${isChecked ? '✅' : '·'}</span>
+                const cell = document.createElement('div');
+                cell.className = `flex flex-col items-center justify-center py-2 px-1 rounded-2xl border transition-all ${
+                    isDone 
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-700' 
+                        : isToday 
+                            ? 'bg-indigo-50/70 border-indigo-200 text-indigo-700' 
+                            : 'bg-slate-50 border-slate-100 text-slate-400'
+                }`;
+                cell.innerHTML = `
+                    <span class="text-[10px] font-bold uppercase tracking-wider mb-1">${shortLabels[dow]}</span>
+                    <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black ${
+                        isDone ? 'bg-emerald-500 text-white shadow-xs' : isToday ? 'bg-white border-2 border-indigo-300 text-indigo-600' : 'bg-white border border-slate-200 text-slate-300'
+                    }">
+                        ${isDone ? '✓' : d.getDate()}
+                    </div>
                 `;
-                daysContainer.appendChild(dayCard);
+                daysContainer.appendChild(cell);
+            }
+        };
+
+        const renderParentDashboard = () => {
+            if (!activeClient) return;
+            document.getElementById('dash-child-name').innerText = activeClient.name;
+
+            renderWeeklyTracker();
+
+            const noteBox = document.getElementById('dash-note-container');
+            const noNoteBox = document.getElementById('dash-note-container-no-note');
+            if (activeClient.note && activeClient.note.trim()) {
+                document.getElementById('dash-note-text').innerText = activeClient.note;
+                noteBox.classList.remove('hide');
+                noNoteBox.classList.add('hide');
+            } else {
+                noteBox.classList.add('hide');
+                noNoteBox.classList.remove('hide');
+            }
+
+            const listsContainer = document.getElementById('parent-lists-container');
+            listsContainer.innerHTML = '';
+
+            const lists = activeClient.wordLists || [];
+            if (lists.length === 0) {
+                listsContainer.innerHTML = '<div class="bg-white p-6 rounded-3xl text-center text-slate-400 font-bold text-sm border border-slate-100">No word lists assigned yet!</div>';
+                return;
+            }
+
+            lists.forEach((list, idx) => {
+                const wordCount = (list.assignments || []).length;
+                const card = document.createElement('div');
+                card.className = "bg-white p-5 rounded-3xl shadow-sm border border-slate-100 flex items-center justify-between gap-4 hover:border-indigo-200 transition-all";
+                card.innerHTML = `
+                    <div>
+                        <h4 class="font-display text-lg font-bold text-slate-800">${list.name || 'Word List'}</h4>
+                        <p class="text-xs font-bold text-slate-400">${wordCount} ${wordCount === 1 ? 'word' : 'words'}</p>
+                    </div>
+                    <button type="button" class="bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold px-6 py-3 rounded-2xl shadow-md shadow-indigo-100 transition-transform active:scale-95 text-sm">
+                        Start
+                    </button>
+                `;
+                card.querySelector('button').onclick = () => startPracticeList(idx);
+                listsContainer.appendChild(card);
             });
         };
 
@@ -812,190 +939,151 @@
         };
 
         window.submitFeedback = async () => {
-            const fullMsg = document.getElementById('feedback-custom-text').value.trim();
-
-            if (!fullMsg) {
-                showModal("Write to Kristen", "Please write a note before sending.");
+            if (!activeClient) return;
+            const noteText = document.getElementById('feedback-custom-text').value.trim();
+            if (!noteText) {
+                showModal("Empty Note", "Please write a quick note to Kristen before sending!");
                 return;
             }
 
             showLoading(true);
             try {
                 await addDoc(collection(db, 'clients', activeClient.id, 'logs'), {
+                    type: 'feedback',
+                    note: noteText,
                     date: new Date().toISOString(),
-                    isFeedback: true,
-                    read: false,
-                    message: fullMsg
+                    read: false
                 });
-                showModal("Thank You!", "Your note has been sent to Kristen.");
                 closeFeedbackModal();
-            } catch(e) {
-                showModal("Error", "Could not send note.");
+                showModal("Sent!", "Your note has been sent to Kristen.");
+            } catch (err) {
+                console.error(err);
+                showModal("Error", "Could not send your note right now.");
             }
             showLoading(false);
         };
 
-        const getImgUrl = (item) => {
-            const soundObj = DICTIONARY.find(s => s.id === item.soundId);
-            const subObj = soundObj ? soundObj.subcategories.find(s => s.id === item.subcategoryId) : null;
-            let groupObj = null;
-            if (subObj && subObj.groups && item.groupId) {
-                groupObj = subObj.groups.find(g => g.id === item.groupId);
-            }
-
-            const soundPath = soundObj ? encodeURIComponent(soundObj.id.toLowerCase()) : '';
-            const positionPath = subObj ? encodeURIComponent(subObj.label.replace(/\//g, '').toLowerCase()) : '';
-            let groupPath = '';
-            if (groupObj) {
-                if (groupObj.id === 'r-medial-wr' || groupObj.label === '/w/ + /r/') {
-                    groupPath = 'w+r/';
-                } else {
-                    groupPath = encodeURIComponent(groupObj.label.replace(/\//g, '').toLowerCase()) + '/';
-                }
-            }
-            const safeWord = encodeURIComponent(item.word);
-
-            return `${IMAGE_BASE_URL}/${soundPath}/${positionPath}/${groupPath}${safeWord}.svg`;
-        };
-
-        const renderParentWordLists = () => {
-            const container = document.getElementById('parent-lists-container');
-            container.innerHTML = '';
-            
-            const lists = activeClient.wordLists || [];
-            if (lists.length === 0) {
-                container.innerHTML = '<p class="text-slate-400 font-semibold p-6 bg-white rounded-3xl text-center border border-slate-100">No word lists assigned yet. Check back soon!</p>';
+        window.startPracticeList = async (listIndex) => {
+            if (!activeClient || !activeClient.wordLists || !activeClient.wordLists[listIndex]) return;
+            const list = activeClient.wordLists[listIndex];
+            const words = list.assignments || [];
+            if (words.length === 0) {
+                showModal("No Words", "This list doesn't have any words assigned yet.");
                 return;
             }
 
-            lists.forEach((list, index) => {
-                const count = list.assignments ? list.assignments.length : 0;
-                const card = document.createElement('div');
-                card.className = "bg-white border border-slate-100 rounded-3xl p-5 flex justify-between items-center shadow-xs hover:border-indigo-200 transition-all";
-                card.innerHTML = `
-                    <div class="text-left">
-                        <h4 class="font-display font-bold text-lg text-slate-800">${list.name}</h4>
-                        <p class="text-xs text-slate-400 font-bold mt-0.5">${count} words</p>
-                    </div>
-                    <button onclick="startPractice(${index})" class="bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold px-6 py-3 rounded-2xl shadow-md shadow-indigo-100 transition-transform active:scale-95 text-sm">Start</button>
-                `;
-                container.appendChild(card);
-            });
-        };
-
-        window.startPractice = async (listIndex) => {
-            currentPracticeList = activeClient.wordLists[listIndex];
-            
-            if (!currentPracticeList || !currentPracticeList.assignments || currentPracticeList.assignments.length === 0) {
-                showModal("No Homework", "This list is empty!");
-                return;
-            }
-            
-            practiceQueue = [...currentPracticeList.assignments].sort(() => Math.random() - 0.5);
+            currentPracticeList = list;
+            practiceQueue = [...words];
             currentPracticeIndex = 0;
-            wordsPracticedThisSession = [];
+            selectedBatchIndices = new Set();
             sessionStartTime = Date.now();
+            wordsPracticedThisSession = [];
             currentSessionLogId = null;
 
+            // Record today's practice date for Weekly Tracker & create initial unread practice session log
+            const todayStr = getLocalDateStr();
+            const existingDates = Array.isArray(activeClient.practiceDates) ? activeClient.practiceDates : [];
+            if (!existingDates.includes(todayStr)) {
+                activeClient.practiceDates = [...existingDates, todayStr];
+                setDoc(doc(db, 'clients', activeClient.id), { practiceDates: activeClient.practiceDates }, { merge: true }).catch(console.error);
+            }
+
+            try {
+                const logRef = await addDoc(collection(db, 'clients', activeClient.id, 'logs'), {
+                    type: 'practice',
+                    listName: list.name || 'Word List',
+                    words: [],
+                    durationSeconds: 0,
+                    date: new Date().toISOString(),
+                    read: false
+                });
+                currentSessionLogId = logRef.id;
+            } catch (e) {
+                console.error("Could not create initial practice log:", e);
+            }
+
             const hintContainer = document.getElementById('practice-hint-container');
-            if (currentPracticeList.hintText && currentPracticeList.hintText.trim() !== '') {
-                document.getElementById('practice-hint-text').innerText = currentPracticeList.hintText;
+            if (list.hintText && list.hintText.trim()) {
+                document.getElementById('practice-hint-text').innerText = list.hintText.trim();
                 hintContainer.classList.remove('hide');
             } else {
                 hintContainer.classList.add('hide');
             }
 
-            try {
-                const logRef = await addDoc(collection(db, 'clients', activeClient.id, 'logs'), {
-                    date: new Date().toISOString(),
-                    isFeedback: false,
-                    read: false,
-                    durationSeconds: 0,
-                    wordsCompleted: 0,
-                    words: []
-                });
-                currentSessionLogId = logRef.id;
-            } catch (err) {
-                console.error("Failed to create initial log", err);
-            }
-
-            renderCurrentPracticeWord();
             navigate('practiceSession');
-        };
-
-        // Helper to select a responsive grid layout that keeps all 1-6 flashcards on one screen
-        const getGridLayoutClasses = (count) => {
-            switch (count) {
-                case 1:
-                    return 'grid-cols-1 grid-rows-1';
-                case 2:
-                    return 'grid-cols-1 grid-rows-2 sm:grid-cols-2 sm:grid-rows-1';
-                case 3:
-                    return 'grid-cols-2 grid-rows-2 sm:grid-cols-3 sm:grid-rows-1';
-                case 4:
-                    return 'grid-cols-2 grid-rows-2';
-                case 5:
-                case 6:
-                default:
-                    return 'grid-cols-2 grid-rows-3 sm:grid-cols-3 sm:grid-rows-2';
-            }
+            renderCurrentPracticeWord();
         };
 
         const renderCurrentPracticeWord = () => {
+            const total = practiceQueue.length;
             const perPage = Math.min(6, Math.max(1, parseInt(currentPracticeList.cardsPerPage) || 1));
             const batch = practiceQueue.slice(currentPracticeIndex, currentPracticeIndex + perPage);
+
             const startNum = currentPracticeIndex + 1;
             const endNum = currentPracticeIndex + batch.length;
-            selectedBatchIndices = new Set();
-
-            const badge = document.getElementById('practice-progress-badge');
-            if (batch.length === 1) {
-                badge.innerHTML = `Word <span id="practice-current-num" class="text-indigo-600">${startNum}</span> of <span id="practice-total-num">${practiceQueue.length}</span>`;
+            const badgeEl = document.getElementById('practice-progress-badge');
+            if (batch.length > 1) {
+                badgeEl.innerHTML = `Words <span class="text-indigo-600">${startNum}–${endNum}</span> of <span>${total}</span>`;
             } else {
-                badge.innerHTML = `Words <span id="practice-current-num" class="text-indigo-600">${startNum}–${endNum}</span> of <span id="practice-total-num">${practiceQueue.length}</span>`;
+                badgeEl.innerHTML = `Word <span class="text-indigo-600">${startNum}</span> of <span>${total}</span>`;
             }
 
             const grid = document.getElementById('practice-cards-grid');
-            grid.className = `w-full h-full max-w-6xl mx-auto grid ${getGridLayoutClasses(batch.length)} gap-2.5 sm:gap-4 place-items-center min-h-0 min-w-0`;
             grid.innerHTML = '';
 
+            // Configure responsive grid dimensions so all cards fit on one screen without scrolling
+            grid.className = 'w-full h-full max-w-6xl mx-auto grid gap-3 sm:gap-4 place-items-center min-h-0 min-w-0';
+            if (batch.length === 1) {
+                grid.classList.add('grid-cols-1', 'grid-rows-1');
+            } else if (batch.length === 2) {
+                grid.classList.add('grid-cols-2', 'grid-rows-1');
+            } else if (batch.length === 3) {
+                grid.classList.add('grid-cols-3', 'grid-rows-1');
+            } else if (batch.length === 4) {
+                grid.classList.add('grid-cols-2', 'grid-rows-2');
+            } else {
+                grid.classList.add('grid-cols-3', 'grid-rows-2');
+            }
+
             batch.forEach((item, idx) => {
-                const cardWrapper = document.createElement('div');
-                if (batch.length === 1) {
-                    cardWrapper.className = 'w-full h-full max-w-xl max-h-full min-h-0 min-w-0 bg-white/95 rounded-3xl border-2 border-slate-100 shadow-sm p-4 sm:p-6 flex flex-col items-center justify-between relative cursor-pointer transition-all hover:border-indigo-200 overflow-hidden';
-                    cardWrapper.innerHTML = `
-                        <div class="flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden pointer-events-none">
-                            <img src="${getImgUrl(item)}" alt="${item.word}" class="max-w-full max-h-full w-auto h-auto object-contain" onerror="this.src='https://placehold.co/400x400/f8fafc/94a3b8?text=Image+Missing'">
-                        </div>
-                        <p class="font-sans font-normal text-slate-500 text-lg sm:text-2xl pt-2 shrink-0 text-center pointer-events-none">${item.word}</p>
-                        <span class="card-check-badge hide absolute top-3 right-3 w-7 h-7 rounded-full bg-emerald-500 text-white text-sm font-bold flex items-center justify-center shadow-xs">✓</span>
-                    `;
-                } else {
-                    const wordTextClass = batch.length >= 5 ? 'text-xs sm:text-sm' : 'text-sm sm:text-base';
-                    cardWrapper.className = 'w-full h-full min-h-0 min-w-0 bg-white/95 rounded-2xl sm:rounded-3xl border-2 border-slate-100 shadow-xs p-2 sm:p-3 flex flex-col items-center justify-between relative cursor-pointer transition-all hover:border-indigo-200 overflow-hidden';
-                    cardWrapper.innerHTML = `
-                        <div class="flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden pointer-events-none">
-                            <img src="${getImgUrl(item)}" alt="${item.word}" class="max-w-full max-h-full w-auto h-auto object-contain" onerror="this.src='https://placehold.co/400x400/f8fafc/94a3b8?text=Image+Missing'">
-                        </div>
-                        <p class="font-sans font-normal text-slate-500 ${wordTextClass} leading-tight pt-1 shrink-0 text-center pointer-events-none max-w-full truncate px-1">${item.word}</p>
-                        <span class="card-check-badge hide absolute top-2 right-2 w-6 h-6 rounded-full bg-emerald-500 text-white text-xs font-bold flex items-center justify-center shadow-xs">✓</span>
-                    `;
-                }
+                const isSelected = selectedBatchIndices.has(idx);
+                const card = document.createElement('div');
+                card.className = `w-full h-full max-w-md max-h-full bg-white rounded-3xl shadow-md border-2 p-3 sm:p-5 flex flex-col items-center justify-between cursor-pointer transition-all overflow-hidden min-h-0 min-w-0 ${
+                    isSelected 
+                        ? 'border-indigo-500 ring-4 ring-indigo-300/60 bg-indigo-50/40 scale-[0.99]' 
+                        : 'border-slate-100 hover:border-indigo-200'
+                }`;
 
-                // Allow tapping any card to select/mark it as practiced
-                cardWrapper.onclick = () => {
-                    const isMarked = cardWrapper.classList.toggle('border-emerald-400');
-                    cardWrapper.classList.toggle('border-slate-100', !isMarked);
-                    cardWrapper.classList.toggle('bg-emerald-50/40', isMarked);
-                    cardWrapper.classList.toggle('bg-white/95', !isMarked);
-                    const badgeEl = cardWrapper.querySelector('.card-check-badge');
-                    if (badgeEl) badgeEl.classList.toggle('hide', !isMarked);
+                const imgWrapper = document.createElement('div');
+                imgWrapper.className = 'flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden p-1';
 
-                    if (isMarked) selectedBatchIndices.add(idx);
-                    else selectedBatchIndices.delete(idx);
+                const img = document.createElement('img');
+                img.src = getImgUrl(item);
+                img.alt = item.word || '';
+                img.className = 'max-w-full max-h-full w-auto h-auto object-contain select-none pointer-events-none';
+                img.onerror = () => {
+                    img.onerror = null;
+                    img.src = getFallbackSvg(item.word);
+                };
+                imgWrapper.appendChild(img);
+
+                const wordLabel = document.createElement('p');
+                wordLabel.className = 'text-slate-600 font-normal text-sm sm:text-base capitalize tracking-wide pt-1.5 shrink-0 text-center truncate w-full';
+                wordLabel.innerText = item.word || '';
+
+                card.appendChild(imgWrapper);
+                card.appendChild(wordLabel);
+
+                card.onclick = () => {
+                    if (selectedBatchIndices.has(idx)) {
+                        selectedBatchIndices.delete(idx);
+                    } else {
+                        selectedBatchIndices.add(idx);
+                    }
+                    renderCurrentPracticeWord();
                 };
 
-                grid.appendChild(cardWrapper);
+                grid.appendChild(card);
             });
         };
 
@@ -1003,116 +1091,244 @@
             const perPage = Math.min(6, Math.max(1, parseInt(currentPracticeList.cardsPerPage) || 1));
             const batch = practiceQueue.slice(currentPracticeIndex, currentPracticeIndex + perPage);
 
-            // If "Selected Only" is enabled for this list, only count words tapped/selected on this screen
-            const countedWords = currentPracticeList.selectedOnly
-                ? batch.filter((_, idx) => selectedBatchIndices.has(idx))
-                : batch;
+            let countedItems = [];
+            if (currentPracticeList.selectedOnly) {
+                countedItems = batch.filter((_, idx) => selectedBatchIndices.has(idx));
+            } else {
+                countedItems = batch;
+            }
 
-            wordsPracticedThisSession.push(...countedWords);
-            currentPracticeIndex += batch.length;
-            
-            if (activeClient.show100WordsToggle && countedWords.length > 0) {
-                activeClient.wordCount100 = (activeClient.wordCount100 || 0) + countedWords.length;
-                document.getElementById('practiced-count-text').innerText = activeClient.wordCount100;
+            if (countedItems.length > 0) {
+                countedItems.forEach(item => wordsPracticedThisSession.push(item.word));
+                activeClient.wordCount100 = (activeClient.wordCount100 || 0) + countedItems.length;
+                if (activeClient.show100WordsToggle) {
+                    document.getElementById('practiced-count-text').innerText = activeClient.wordCount100;
+                }
+                setDoc(doc(db, 'clients', activeClient.id), { wordCount100: activeClient.wordCount100 }, { merge: true }).catch(console.error);
             }
-            
-            if (currentSessionLogId) {
-                const durationSecs = Math.floor((Date.now() - sessionStartTime) / 1000);
-                try {
-                    await updateDoc(doc(db, 'clients', activeClient.id, 'logs', currentSessionLogId), {
-                        durationSeconds: durationSecs,
-                        wordsCompleted: wordsPracticedThisSession.length,
-                        words: wordsPracticedThisSession.map(w => w.word)
-                    });
-                    
-                    await setDoc(doc(db, 'clients', activeClient.id), { wordCount100: activeClient.wordCount100 || 0 }, { merge: true });
-                } catch(e) { console.error("Failed to update log", e); }
-            }
-            
+
+            selectedBatchIndices.clear();
+            currentPracticeIndex += perPage;
+
             if (currentPracticeIndex >= practiceQueue.length) {
-                finishPracticeSession();
+                await finishPractice();
             } else {
                 renderCurrentPracticeWord();
             }
         };
 
-        window.quitPractice = async () => {
-            if (currentSessionLogId) {
-                const durationSecs = Math.floor((Date.now() - sessionStartTime) / 1000);
-                try {
-                    await updateDoc(doc(db, 'clients', activeClient.id, 'logs', currentSessionLogId), {
-                        durationSeconds: durationSecs
-                    });
-                } catch(e) { console.error(e); }
+        const updateSessionLog = async () => {
+            if (!activeClient || !currentSessionLogId) return;
+            const durationSeconds = Math.max(1, Math.round((Date.now() - sessionStartTime) / 1000));
+            try {
+                await updateDoc(doc(db, 'clients', activeClient.id, 'logs', currentSessionLogId), {
+                    words: wordsPracticedThisSession,
+                    durationSeconds: durationSeconds,
+                    date: new Date().toISOString(),
+                    read: false
+                });
+            } catch (e) {
+                console.error("Failed to update session log:", e);
             }
+        };
+
+        window.quitPractice = async () => {
+            await updateSessionLog();
             navigate('parentDashboard');
         };
 
-        const finishPracticeSession = async () => {
+        const finishPractice = async () => {
+            await updateSessionLog();
+            const prizeType = (currentPracticeList && currentPracticeList.prize) || 'none';
             navigate('practiceComplete');
-            triggerPrizeAnimation();
+            triggerPrizeAnimation(prizeType);
         };
 
-        const triggerPrizeAnimation = () => {
+        // Web Audio API Bubble Pop Sound Synthesizer
+        let popAudioCtx = null;
+        const playBubblePopSound = () => {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                if (!popAudioCtx) popAudioCtx = new AudioCtx();
+                if (popAudioCtx.state === 'suspended') popAudioCtx.resume();
+
+                const now = popAudioCtx.currentTime;
+                const pitchOffset = (Math.random() - 0.5) * 90;
+
+                // Layer 1: Buoyant bubble pitch sweep ("bloop-pop!")
+                const osc = popAudioCtx.createOscillator();
+                const oscGain = popAudioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(280 + pitchOffset, now);
+                osc.frequency.exponentialRampToValueAtTime(760 + pitchOffset, now + 0.065);
+                oscGain.gain.setValueAtTime(0.001, now);
+                oscGain.gain.linearRampToValueAtTime(0.32, now + 0.01);
+                oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+                osc.connect(oscGain);
+                oscGain.connect(popAudioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.09);
+
+                // Layer 2: Crisp soap-film snap transient
+                const bufferSize = Math.floor(popAudioCtx.sampleRate * 0.03);
+                const noiseBuffer = popAudioCtx.createBuffer(1, bufferSize, popAudioCtx.sampleRate);
+                const data = noiseBuffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
+                }
+                const noise = popAudioCtx.createBufferSource();
+                noise.buffer = noiseBuffer;
+                const filter = popAudioCtx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(1900, now);
+                filter.Q.setValueAtTime(1.8, now);
+                const noiseGain = popAudioCtx.createGain();
+                noiseGain.gain.setValueAtTime(0.28, now);
+                noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+                noise.connect(filter);
+                filter.connect(noiseGain);
+                noiseGain.connect(popAudioCtx.destination);
+                noise.start(now);
+            } catch (err) {
+                // Ignore audio errors if blocked by browser policy
+            }
+        };
+
+        // Confetti Explosion Engine for Popped Bubbles
+        let confettiParticles = [];
+        let confettiAnimFrame = null;
+        const CONFETTI_COLORS = ['#6366F1', '#EC4899', '#38BDF8', '#10B981', '#F59E0B', '#A855F7', '#F43F5E', '#FACC15'];
+
+        const burstConfettiAt = (x, y) => {
+            const canvas = document.getElementById('confetti-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+
+            for (let i = 0; i < 34; i++) {
+                const angle = (Math.PI * 2 * i) / 34 + (Math.random() - 0.5) * 0.35;
+                const speed = 3.5 + Math.random() * 7.5;
+                confettiParticles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 2.2,
+                    size: 5 + Math.random() * 6,
+                    color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+                    rotation: Math.random() * Math.PI * 2,
+                    vRot: (Math.random() - 0.5) * 0.28,
+                    shape: Math.random() > 0.35 ? 'rect' : 'circle',
+                    alpha: 1,
+                    decay: 0.015 + Math.random() * 0.012
+                });
+            }
+
+            if (!confettiAnimFrame) {
+                const stepConfetti = () => {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    for (let i = confettiParticles.length - 1; i >= 0; i--) {
+                        const p = confettiParticles[i];
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        p.vx *= 0.96;
+                        p.vy = p.vy * 0.96 + 0.24; // Gentle gravity
+                        p.rotation += p.vRot;
+                        p.alpha -= p.decay;
+
+                        if (p.alpha <= 0 || p.y > canvas.height + 30) {
+                            confettiParticles.splice(i, 1);
+                            continue;
+                        }
+
+                        ctx.save();
+                        ctx.globalAlpha = Math.max(0, p.alpha);
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate(p.rotation);
+                        ctx.fillStyle = p.color;
+                        if (p.shape === 'rect') {
+                            ctx.fillRect(-p.size / 2, -p.size * 0.35, p.size, p.size * 0.7);
+                        } else {
+                            ctx.beginPath();
+                            ctx.arc(0, 0, p.size * 0.45, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                        ctx.restore();
+                    }
+
+                    if (confettiParticles.length > 0) {
+                        confettiAnimFrame = requestAnimationFrame(stepConfetti);
+                    } else {
+                        confettiAnimFrame = null;
+                    }
+                };
+                confettiAnimFrame = requestAnimationFrame(stepConfetti);
+            }
+        };
+
+        const triggerPrizeAnimation = (prizeType) => {
             const container = document.getElementById('prize-container');
             const mainContent = document.getElementById('practice-complete-content');
-            
             container.innerHTML = '';
             mainContent.classList.remove('hide');
-            
-            if (!currentPracticeList || currentPracticeList.prize === 'none') return;
-            
-            const prizeType = currentPracticeList.prize;
 
             if (prizeType === 'bubbles') {
+                const canvas = document.createElement('canvas');
+                canvas.id = 'confetti-canvas';
+                canvas.className = 'fixed inset-0 pointer-events-none z-[106]';
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                container.appendChild(canvas);
+
                 const bubbleGradients = [
-                    'radial-gradient(circle at 30% 30%, rgba(255,100,120,0.7) 0%, rgba(200,20,50,0.4) 60%, rgba(255,255,255,0.2) 100%)',
-                    'radial-gradient(circle at 30% 30%, rgba(100,255,120,0.7) 0%, rgba(20,200,80,0.4) 60%, rgba(255,255,255,0.2) 100%)',
-                    'radial-gradient(circle at 30% 30%, rgba(100,200,255,0.7) 0%, rgba(20,100,255,0.4) 60%, rgba(255,255,255,0.2) 100%)',
-                    'radial-gradient(circle at 30% 30%, rgba(255,230,100,0.7) 0%, rgba(220,150,20,0.4) 60%, rgba(255,255,255,0.2) 100%)',
-                    'radial-gradient(circle at 30% 30%, rgba(200,120,255,0.7) 0%, rgba(120,40,200,0.4) 60%, rgba(255,255,255,0.2) 100%)',
-                    'radial-gradient(circle at 30% 30%, rgba(255,150,100,0.7) 0%, rgba(220,80,20,0.4) 60%, rgba(255,255,255,0.2) 100%)',
-                    'radial-gradient(circle at 30% 30%, rgba(100,255,240,0.7) 0%, rgba(20,180,180,0.4) 60%, rgba(255,255,255,0.2) 100%)',
-                    'radial-gradient(circle at 30% 30%, rgba(255,120,200,0.7) 0%, rgba(220,40,120,0.4) 60%, rgba(255,255,255,0.2) 100%)'
+                    'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.88), rgba(129, 140, 248, 0.55) 60%, rgba(99, 102, 241, 0.72))',
+                    'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.88), rgba(244, 114, 182, 0.55) 60%, rgba(236, 72, 153, 0.72))',
+                    'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.88), rgba(56, 189, 248, 0.55) 60%, rgba(14, 165, 233, 0.72))',
+                    'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.88), rgba(52, 211, 153, 0.55) 60%, rgba(16, 185, 129, 0.72))',
+                    'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.88), rgba(251, 191, 36, 0.55) 60%, rgba(245, 158, 11, 0.72))'
                 ];
 
-                for(let i=0; i<40; i++) {
+                for (let i = 0; i < 40; i++) {
                     const el = document.createElement('div');
                     el.className = 'prize-bubble';
-                    const size = Math.random() * 65 + 45; 
+                    const size = Math.random() * 60 + 48;
                     el.style.width = size + 'px';
                     el.style.height = size + 'px';
-                    el.style.left = Math.random() * 92 + 'vw';
+                    el.style.left = (Math.random() * 88 + 2) + 'vw';
                     el.style.background = bubbleGradients[Math.floor(Math.random() * bubbleGradients.length)];
-                    el.style.animationDuration = (Math.random() * 4 + 8) + 's';
-                    el.style.animationDelay = (Math.random() * 2) + 's';
-                    
-                    el.onclick = (e) => {
+                    el.style.animationDuration = (Math.random() * 3 + 7) + 's';
+                    // First wave rises immediately from the bottom without delay
+                    el.style.animationDelay = (i < 8 ? i * 0.08 : 0.7 + Math.random() * 4.8) + 's';
+
+                    let popped = false;
+                    const popBubble = (e) => {
+                        if (popped) return;
+                        popped = true;
                         e.stopPropagation();
+
                         const rect = el.getBoundingClientRect();
-                        for(let p=0; p<8; p++) {
-                            const part = document.createElement('div');
-                            part.className = 'fixed rounded-full pointer-events-none z-[70]';
-                            part.style.width = '12px';
-                            part.style.height = '12px';
-                            part.style.background = el.style.background;
-                            part.style.left = (rect.left + size/2 - 6) + 'px';
-                            part.style.top = (rect.top + size/2 - 6) + 'px';
-                            part.style.transition = 'transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.4s ease-out';
-                            document.body.appendChild(part);
-                            
-                            setTimeout(() => {
-                                const angle = (p/8) * Math.PI * 2;
-                                const dist = Math.random() * 40 + 40;
-                                part.style.transform = `translate(${Math.cos(angle)*dist}px, ${Math.sin(angle)*dist}px) scale(0)`;
-                                part.style.opacity = '0';
-                            }, 10);
-                            setTimeout(() => part.remove(), 450);
-                        }
-                        
-                        el.style.display = 'none';
-                        setTimeout(() => el.remove(), 450);
+                        const cx = rect.left + rect.width / 2;
+                        const cy = rect.top + rect.height / 2;
+
+                        playBubblePopSound();
+                        burstConfettiAt(cx, cy);
+
+                        const ring = document.createElement('div');
+                        ring.className = 'bubble-pop-ring';
+                        ring.style.left = cx + 'px';
+                        ring.style.top = cy + 'px';
+                        ring.style.width = rect.width + 'px';
+                        ring.style.height = rect.height + 'px';
+                        container.appendChild(ring);
+                        setTimeout(() => ring.remove(), 340);
+
+                        el.remove();
                     };
+
+                    el.addEventListener('pointerdown', popBubble);
                     container.appendChild(el);
                 }
             } else if (prizeType === 'dance') {
@@ -1121,15 +1337,19 @@
                 let dancerIdx = 0;
 
                 const wrapper = document.createElement('div');
-                wrapper.className = 'flex flex-col items-center justify-center pointer-events-auto cursor-pointer p-6';
+                wrapper.className = 'w-full h-full flex flex-col items-center justify-center pointer-events-auto cursor-pointer p-6';
 
                 const dancerEl = document.createElement('div');
-                dancerEl.className = 'dancing-char';
+                dancerEl.className = 'dancing-char mb-4';
                 dancerEl.innerText = dancers[dancerIdx];
 
-                const caption = document.createElement('p');
-                caption.className = 'font-display text-2xl sm:text-3xl font-bold text-indigo-600 mt-4';
-                caption.innerText = 'Dance Party! Tap to switch dancers!';
+                const titleEl = document.createElement('h2');
+                titleEl.className = 'font-display text-3xl sm:text-4xl font-bold text-indigo-600 mb-2';
+                titleEl.innerText = 'Dance Party!';
+
+                const subEl = document.createElement('p');
+                subEl.className = 'text-sm sm:text-base font-bold text-slate-500';
+                subEl.innerText = 'Tap the dancer to switch characters!';
 
                 wrapper.onclick = () => {
                     dancerIdx = (dancerIdx + 1) % dancers.length;
@@ -1137,7 +1357,8 @@
                 };
 
                 wrapper.appendChild(dancerEl);
-                wrapper.appendChild(caption);
+                wrapper.appendChild(titleEl);
+                wrapper.appendChild(subEl);
                 container.appendChild(wrapper);
             }
         };
@@ -1147,72 +1368,94 @@
             const pass = document.getElementById('clinician-pass').value;
 
             if (user.toLowerCase() === 'kristen' && pass === 'speech80') {
-                document.getElementById('clinician-user').value = '';
-                document.getElementById('clinician-pass').value = '';
+                currentUserRole = 'clinician';
                 loadClinicianClients();
                 navigate('clinicianDashboard');
             } else {
-                showModal("Access Denied", "Invalid clinician username or password.");
+                showModal("Access Denied", "Invalid username or password.");
             }
         };
 
         window.loadClinicianClients = async () => {
             showLoading(true);
+            const listContainer = document.getElementById('clinician-client-list');
+            listContainer.innerHTML = '';
+
             try {
                 const snap = await getDocs(collection(db, 'clients'));
                 allClients = [];
-                snap.forEach(d => allClients.push({ id: d.id, ...d.data() }));
+                snap.forEach(docSnap => {
+                    allClients.push({ id: docSnap.id, ...docSnap.data() });
+                });
 
-                // Fetch unread note counts and unread practice session counts for each client
-                const unreadCounts = {};
-                await Promise.all(allClients.map(async (c) => {
+                allClients.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+                if (allClients.length === 0) {
+                    listContainer.innerHTML = '<div class="col-span-full bg-white p-8 rounded-3xl text-center text-slate-400 font-bold border border-slate-100">No clients yet. Click "+ New Client" to get started!</div>';
+                    showLoading(false);
+                    return;
+                }
+
+                // Fetch unread notes and unread practice sessions per client
+                await Promise.all(allClients.map(async (client) => {
                     try {
-                        const logsSnap = await getDocs(collection(db, 'clients', c.id, 'logs'));
+                        const logsSnap = await getDocs(collection(db, 'clients', client.id, 'logs'));
                         let unreadNotes = 0;
-                        let unreadSessions = 0;
-                        logsSnap.forEach(ld => {
-                            const lData = ld.data();
-                            if (lData.isFeedback) {
-                                if (!lData.read) unreadNotes++;
+                        let unreadPractice = 0;
+                        logsSnap.forEach(lDoc => {
+                            const l = lDoc.data();
+                            if (l.type === 'feedback') {
+                                if (l.read === false) unreadNotes++;
                             } else {
-                                if (!lData.read) unreadSessions++;
+                                if (l.read !== true) unreadPractice++;
                             }
                         });
-                        unreadCounts[c.id] = { notes: unreadNotes, sessions: unreadSessions };
+                        client.unreadNotesCount = unreadNotes;
+                        client.unreadPracticeCount = unreadPractice;
                     } catch (e) {
-                        unreadCounts[c.id] = { notes: 0, sessions: 0 };
+                        client.unreadNotesCount = 0;
+                        client.unreadPracticeCount = 0;
                     }
                 }));
-                
-                const list = document.getElementById('clinician-client-list');
-                list.innerHTML = '';
-                
-                allClients.forEach(c => {
-                    const displayEmoji = normalizeEmoji(c.emoji);
-                    const clientUnread = unreadCounts[c.id] || { notes: 0, sessions: 0 };
 
-                    let totalAssignedWords = 0;
-                    if (c.wordLists && Array.isArray(c.wordLists)) {
-                        totalAssignedWords = c.wordLists.reduce((sum, wl) => sum + (wl.assignments ? wl.assignments.length : 0), 0);
-                    } else if (c.assignments && Array.isArray(c.assignments)) {
-                        totalAssignedWords = c.assignments.length;
+                allClients.forEach(client => {
+                    let totalWords = 0;
+                    if (Array.isArray(client.wordLists) && client.wordLists.length > 0) {
+                        client.wordLists.forEach(wl => {
+                            totalWords += (wl.assignments || []).length;
+                        });
+                    } else if (Array.isArray(client.assignments)) {
+                        totalWords = client.assignments.length;
                     }
 
                     const card = document.createElement('div');
-                    card.className = "bg-white p-5 rounded-3xl shadow-xs border border-slate-100 flex justify-between items-center cursor-pointer hover:border-purple-300 transition-all";
-                    card.onclick = () => openEditClient(c);
+                    card.className = "bg-white p-5 rounded-3xl shadow-sm border border-slate-100 hover:border-purple-200 transition-all cursor-pointer flex items-center justify-between gap-3";
+                    card.onclick = () => openClientEditor(client.id);
+
+                    const unreadNotesBadge = client.unreadNotesCount > 0
+                        ? `<span class="bg-rose-100 text-rose-700 font-bold text-[11px] px-2.5 py-1 rounded-xl border border-rose-200 whitespace-nowrap">💬 ${client.unreadNotesCount} unread</span>`
+                        : '';
+
+                    const unreadPracticeBadge = client.unreadPracticeCount > 0
+                        ? `<span class="bg-sky-100 text-sky-700 font-bold text-[11px] px-2.5 py-1 rounded-xl border border-sky-200 whitespace-nowrap">🎯 ${client.unreadPracticeCount} practiced</span>`
+                        : '';
+
                     card.innerHTML = `
-                        <div>
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <p class="font-display font-bold text-lg text-slate-800">${c.name}</p>
-                                ${clientUnread.notes > 0 ? `<span class="bg-rose-500 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shadow-xs">💬 ${clientUnread.notes} unread</span>` : ''}
-                                ${clientUnread.sessions > 0 ? `<span class="bg-sky-600 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shadow-xs">🎯 ${clientUnread.sessions} practiced</span>` : ''}
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="w-12 h-12 rounded-2xl bg-purple-50 border border-purple-100 flex items-center justify-center text-2xl shrink-0">
+                                ${normalizeEmoji(client.emoji)}
                             </div>
-                            <p class="text-xs text-slate-400 font-semibold mt-0.5">${totalAssignedWords} ${totalAssignedWords === 1 ? 'word' : 'words'} assigned</p>
+                            <div class="min-w-0">
+                                <h3 class="font-display text-lg font-bold text-slate-800 truncate">${client.name || 'Unnamed'}</h3>
+                                <p class="text-xs font-bold text-slate-400">${totalWords} ${totalWords === 1 ? 'word' : 'words'} assigned</p>
+                            </div>
                         </div>
-                        <div class="text-3xl bg-slate-50 rounded-2xl p-2.5 border border-slate-100">${displayEmoji}</div>
+                        <div class="flex flex-col items-end gap-1.5 shrink-0">
+                            ${unreadNotesBadge}
+                            ${unreadPracticeBadge}
+                        </div>
                     `;
-                    list.appendChild(card);
+                    listContainer.appendChild(card);
                 });
             } catch (err) {
                 console.error(err);
@@ -1223,84 +1466,128 @@
 
         window.openNewClientModal = () => {
             editingClientId = null;
+            editSelectedEmoji = '🦄';
+            editClientWordLists = [{
+                id: Date.now().toString(),
+                name: 'Word List 1',
+                prize: 'none',
+                hintText: '',
+                cardsPerPage: 1,
+                selectedOnly: false,
+                assignments: []
+            }];
+            currentEditListIndex = 0;
+
             document.getElementById('edit-client-name').value = '';
+            document.getElementById('edit-client-emoji-display').innerText = editSelectedEmoji;
             document.getElementById('edit-client-note').value = '';
             document.getElementById('edit-show-100').checked = false;
-            document.getElementById('edit-100-count').innerText = "0";
-            
+            document.getElementById('edit-100-count').innerText = '0';
             document.getElementById('edit-show-weekly-tracker').checked = false;
-            document.getElementById('edit-session-day').value = 'tuesday';
-
-            editSelectedEmoji = '🦄';
-            document.getElementById('edit-client-emoji-display').innerText = editSelectedEmoji;
-            
-            editClientWordLists = [];
-            currentEditListIndex = -1;
-            
+            document.getElementById('edit-session-day').value = 'monday';
             document.getElementById('delete-client-btn').classList.add('hide');
-            document.getElementById('client-logs-container').parentElement.classList.add('hide');
-            
+            document.getElementById('client-logs-container').innerHTML = '<p class="text-slate-400 text-xs italic">Save client first to view logs.</p>';
+
+            window.renderSoundOptions();
             renderWordListsEditor();
             navigate('clientEditor');
         };
 
-        const openEditClient = (client) => {
-            editingClientId = client.id;
+        window.openClientEditor = async (clientId) => {
+            const client = allClients.find(c => c.id === clientId);
+            if (!client) return;
+
+            editingClientId = clientId;
+            editSelectedEmoji = normalizeEmoji(client.emoji);
+
+            document.getElementById('edit-client-name').value = client.name || '';
+            document.getElementById('edit-client-emoji-display').innerText = editSelectedEmoji;
+            document.getElementById('edit-client-note').value = client.note || '';
+            document.getElementById('edit-show-100').checked = !!client.show100WordsToggle;
+            document.getElementById('edit-100-count').innerText = client.wordCount100 || 0;
+            document.getElementById('edit-show-weekly-tracker').checked = !!client.showWeeklyTracker;
+            document.getElementById('edit-session-day').value = client.sessionDay || 'monday';
+            document.getElementById('delete-client-btn').classList.remove('hide');
+
+            if (client.assignments && (!client.wordLists || client.wordLists.length === 0)) {
+                editClientWordLists = [{
+                    id: 'legacy',
+                    name: 'My Words',
+                    assignments: client.assignments,
+                    prize: 'none',
+                    hintText: '',
+                    cardsPerPage: 1,
+                    selectedOnly: false
+                }];
+            } else {
+                editClientWordLists = JSON.parse(JSON.stringify(client.wordLists || []));
+            }
+
+            currentEditListIndex = editClientWordLists.length > 0 ? 0 : -1;
+
+            window.renderSoundOptions();
+            renderWordListsEditor();
             navigate('clientEditor');
-
-            setTimeout(() => {
-                const nameInput = document.getElementById('edit-client-name');
-                if (nameInput) nameInput.value = client.name;
-                
-                const noteInput = document.getElementById('edit-client-note');
-                if (noteInput) noteInput.value = client.note || '';
-                
-                const show100Toggle = document.getElementById('edit-show-100');
-                if (show100Toggle) show100Toggle.checked = client.show100WordsToggle || false;
-                
-                const count100El = document.getElementById('edit-100-count');
-                if (count100El) count100El.innerText = client.wordCount100 || 0;
-                
-                const showTrackerToggle = document.getElementById('edit-show-weekly-tracker');
-                if (showTrackerToggle) showTrackerToggle.checked = client.showWeeklyTracker || false;
-
-                const sessionDaySel = document.getElementById('edit-session-day');
-                if (sessionDaySel) sessionDaySel.value = client.sessionDay || 'tuesday';
-
-                editSelectedEmoji = normalizeEmoji(client.emoji);
-                const emojiDisp = document.getElementById('edit-client-emoji-display');
-                if (emojiDisp) emojiDisp.innerText = editSelectedEmoji;
-                
-                if (client.assignments && (!client.wordLists || client.wordLists.length === 0)) {
-                    editClientWordLists = [{ id: 'legacy', name: 'My Words', assignments: client.assignments, prize: 'bubbles', hintText: '', cardsPerPage: 1, selectedOnly: false }];
-                } else {
-                    editClientWordLists = client.wordLists || [];
-                }
-                
-                currentEditListIndex = editClientWordLists.length > 0 ? 0 : -1;
-                
-                const delBtn = document.getElementById('delete-client-btn');
-                if (delBtn) delBtn.classList.remove('hide');
-                
-                const logsContainer = document.getElementById('client-logs-container');
-                if (logsContainer && logsContainer.parentElement) {
-                    logsContainer.parentElement.classList.remove('hide');
-                }
-                
-                renderWordListsEditor();
-                loadClientLogs(client.id);
-            }, 20);
+            await loadClientLogs(clientId);
         };
 
-        window.reset100Count = () => {
-            document.getElementById('edit-100-count').innerText = "0";
+        const renderWordListsEditor = () => {
+            const tabsContainer = document.getElementById('edit-list-tabs');
+            const editorContainer = document.getElementById('list-editor-container');
+            tabsContainer.innerHTML = '';
+
+            if (editClientWordLists.length === 0) {
+                editorContainer.classList.add('hide');
+                return;
+            }
+
+            if (currentEditListIndex < 0 || currentEditListIndex >= editClientWordLists.length) {
+                currentEditListIndex = 0;
+            }
+
+            editClientWordLists.forEach((list, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const isActive = idx === currentEditListIndex;
+                btn.className = `px-4 py-2 rounded-2xl font-bold text-xs whitespace-nowrap transition-all ${
+                    isActive 
+                        ? 'bg-purple-600 text-white shadow-sm' 
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`;
+                btn.innerText = list.name || `List ${idx + 1}`;
+                btn.onclick = () => selectEditList(idx);
+                tabsContainer.appendChild(btn);
+            });
+
+            editorContainer.classList.remove('hide');
+            const activeList = editClientWordLists[currentEditListIndex];
+
+            const nameEl = document.getElementById('edit-list-name');
+            const prizeEl = document.getElementById('edit-list-prize');
+            const hintEl = document.getElementById('edit-list-hint');
+            const cardsEl = document.getElementById('edit-list-cards-per-page');
+            const selOnlyEl = document.getElementById('edit-list-selected-only');
+
+            if (nameEl) nameEl.value = activeList.name || '';
+            if (prizeEl) prizeEl.value = activeList.prize || 'none';
+            if (hintEl) hintEl.value = activeList.hintText || '';
+            if (cardsEl) cardsEl.value = String(activeList.cardsPerPage || 1);
+            if (selOnlyEl) selOnlyEl.checked = !!activeList.selectedOnly;
+
+            updateTotalAssignedUI();
+            window.renderDictionaryWords();
+        };
+
+        window.selectEditList = (idx) => {
+            currentEditListIndex = idx;
+            renderWordListsEditor();
         };
 
         window.addNewWordList = () => {
             const newList = {
                 id: Date.now().toString(),
                 name: "New List",
-                prize: "bubbles",
+                prize: "none",
                 hintText: "",
                 cardsPerPage: 1,
                 selectedOnly: false,
@@ -1311,25 +1598,13 @@
             renderWordListsEditor();
         };
 
-        window.selectEditList = (index) => {
-            currentEditListIndex = index;
-            renderWordListsEditor();
-        };
-
-        window.deleteCurrentList = () => {
-            if (currentEditListIndex === -1) return;
-            window.showConfirm("Delete List", "Are you sure you want to delete this list?", () => {
-                editClientWordLists.splice(currentEditListIndex, 1);
-                currentEditListIndex = editClientWordLists.length > 0 ? 0 : -1;
-                renderWordListsEditor();
-            });
-        };
-
         window.updateCurrentListName = () => {
             if (currentEditListIndex === -1) return;
             editClientWordLists[currentEditListIndex].name = document.getElementById('edit-list-name').value;
-            const tab = document.getElementById(`list-tab-${currentEditListIndex}`);
-            if (tab) tab.innerText = document.getElementById('edit-list-name').value || "Unnamed";
+            const tabs = document.getElementById('edit-list-tabs').children;
+            if (tabs[currentEditListIndex]) {
+                tabs[currentEditListIndex].innerText = editClientWordLists[currentEditListIndex].name || `List ${currentEditListIndex + 1}`;
+            }
         };
 
         window.updateCurrentListPrize = () => {
@@ -1352,130 +1627,103 @@
             editClientWordLists[currentEditListIndex].selectedOnly = document.getElementById('edit-list-selected-only').checked;
         };
 
-        const renderWordListsEditor = () => {
-            const tabsContainer = document.getElementById('edit-list-tabs');
-            const editorContainer = document.getElementById('list-editor-container');
-            tabsContainer.innerHTML = '';
-            
-            if (editClientWordLists.length === 0) {
-                editorContainer.classList.add('hide');
-                tabsContainer.innerHTML = '<p class="text-xs text-slate-400 font-bold">No lists created. Click "+ Create New List" to begin.</p>';
-                return;
-            }
-            
-            editorContainer.classList.remove('hide');
-
-            editClientWordLists.forEach((list, index) => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.id = `list-tab-${index}`;
-                btn.className = `whitespace-nowrap px-4 py-2 rounded-2xl font-bold text-xs border transition-all ${currentEditListIndex === index ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm shadow-indigo-100' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`;
-                btn.innerText = list.name || "Unnamed";
-                btn.onclick = () => selectEditList(index);
-                tabsContainer.appendChild(btn);
+        window.deleteCurrentList = () => {
+            if (currentEditListIndex === -1) return;
+            window.showConfirm("Delete Word List", "Are you sure you want to delete this word list?", () => {
+                editClientWordLists.splice(currentEditListIndex, 1);
+                currentEditListIndex = editClientWordLists.length > 0 ? 0 : -1;
+                renderWordListsEditor();
             });
-
-            const currentList = editClientWordLists[currentEditListIndex];
-            const listNameEl = document.getElementById('edit-list-name');
-            const listPrizeEl = document.getElementById('edit-list-prize');
-            const listHintEl = document.getElementById('edit-list-hint');
-            const listCardsEl = document.getElementById('edit-list-cards-per-page');
-            const listSelectedOnlyEl = document.getElementById('edit-list-selected-only');
-
-            if (listNameEl) listNameEl.value = currentList.name || '';
-            if (listPrizeEl) listPrizeEl.value = currentList.prize || 'none';
-            if (listHintEl) listHintEl.value = currentList.hintText || '';
-            if (listCardsEl) listCardsEl.value = currentList.cardsPerPage || 1;
-            if (listSelectedOnlyEl) listSelectedOnlyEl.checked = currentList.selectedOnly || false;
-            
-            if (!document.getElementById('edit-assign-sound').innerHTML) {
-                window.renderSoundOptions();
-            } else {
-                window.renderDictionaryWords();
-                updateTotalAssignedUI();
-            }
         };
 
-        window.markNoteAsRead = async (clientId, logId) => {
-            try {
-                await updateDoc(doc(db, 'clients', clientId, 'logs', logId), {
-                    read: true
-                });
-                await loadClientLogs(clientId);
-            } catch (e) {
-                console.error("Failed to mark note as read", e);
-                showModal("Error", "Could not mark note as read.");
-            }
+        window.reset100Count = () => {
+            window.showConfirm("Reset Counter", "Reset this child's 100 Words counter back to 0?", () => {
+                document.getElementById('edit-100-count').innerText = '0';
+            });
         };
 
         window.clearAllClientLogs = () => {
             if (!editingClientId) return;
-            window.showConfirm("Clear All Logs", "Are you sure you want to delete all practice logs and notes for this client?", async () => {
+            window.showConfirm("Clear All Logs", "Permanently delete all practice logs and notes for this client?", async () => {
                 showLoading(true);
                 try {
-                    const logsSnap = await getDocs(collection(db, 'clients', editingClientId, 'logs'));
-                    await Promise.all(logsSnap.docs.map(d => deleteDoc(doc(db, 'clients', editingClientId, 'logs', d.id))));
+                    const snap = await getDocs(collection(db, 'clients', editingClientId, 'logs'));
+                    const deletions = [];
+                    snap.forEach(d => deletions.push(deleteDoc(doc(db, 'clients', editingClientId, 'logs', d.id))));
+                    await Promise.all(deletions);
                     await loadClientLogs(editingClientId);
                 } catch (e) {
-                    console.error("Failed to clear logs", e);
-                    showModal("Error", "Could not clear logs.");
+                    console.error(e);
+                    showModal("Error", "Failed to clear logs.");
                 }
                 showLoading(false);
             });
         };
 
+        window.markNoteAsRead = async (clientId, logId) => {
+            try {
+                await updateDoc(doc(db, 'clients', clientId, 'logs', logId), { read: true });
+                await loadClientLogs(clientId);
+            } catch (e) {
+                console.error(e);
+                showModal("Error", "Could not mark item as read.");
+            }
+        };
+
         const loadClientLogs = async (clientId) => {
             const container = document.getElementById('client-logs-container');
             container.innerHTML = '<p class="text-slate-400 text-xs italic">Loading logs...</p>';
+
             try {
-                const logsSnap = await getDocs(collection(db, 'clients', clientId, 'logs'));
-                let logs = [];
-                logsSnap.forEach(d => logs.push({ id: d.id, ...d.data() }));
-                logs.sort((a,b) => new Date(b.date) - new Date(a.date));
-                
+                const snap = await getDocs(collection(db, 'clients', clientId, 'logs'));
+                const logs = [];
+                snap.forEach(d => logs.push({ id: d.id, ...d.data() }));
+                logs.sort((a, b) => new Date(b.date) - new Date(a.date));
+
                 container.innerHTML = '';
-                if(logs.length === 0) {
-                    container.innerHTML = '<p class="text-slate-400 text-xs italic">No practice history yet.</p>';
+                if (logs.length === 0) {
+                    container.innerHTML = '<p class="text-slate-400 text-xs italic">No practice sessions or notes recorded yet.</p>';
                     return;
                 }
 
                 logs.forEach(l => {
                     const div = document.createElement('div');
-                    const isUnread = !l.read;
-                    if (l.isFeedback) {
-                        div.className = isUnread
-                            ? "bg-amber-50/80 border border-amber-300 p-3.5 rounded-2xl"
-                            : "bg-slate-50 border border-slate-100 p-3.5 rounded-2xl";
+                    if (l.type === 'feedback') {
+                        const isUnread = l.read === false;
+                        div.className = `p-3.5 rounded-2xl border transition-all ${
+                            isUnread ? 'bg-rose-50/80 border-rose-200' : 'bg-slate-50 border-slate-100'
+                        }`;
                         div.innerHTML = `
-                            <div class="flex justify-between items-center mb-1 gap-2 flex-wrap">
+                            <div class="flex justify-between items-center gap-2 mb-1.5 flex-wrap">
                                 <div class="flex items-center gap-2">
-                                    <span class="font-bold text-amber-700 text-xs">💬 Note from Client</span>
-                                    ${isUnread ? `<span class="bg-rose-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">Unread</span>` : `<span class="text-[10px] text-emerald-600 font-bold">✓ Read</span>`}
-                                </div>
-                                <div class="flex items-center gap-2">
-                                    <span class="text-[10px] text-slate-400 font-semibold">${new Date(l.date).toLocaleString()}</span>
-                                    ${isUnread ? `<button type="button" onclick="markNoteAsRead('${clientId}', '${l.id}')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[11px] px-2.5 py-1 rounded-lg shadow-xs transition-colors">Mark as Read</button>` : ''}
-                                </div>
-                            </div>
-                            <p class="text-xs font-semibold text-slate-700">${l.message}</p>
-                        `;
-                    } else {
-                        div.className = isUnread
-                            ? "bg-sky-50/80 border border-sky-300 p-3.5 rounded-2xl"
-                            : "bg-slate-50 border border-slate-100 p-3.5 rounded-2xl";
-                        div.innerHTML = `
-                            <div class="flex justify-between items-center mb-1 gap-2 flex-wrap">
-                                <div class="flex items-center gap-2">
-                                    <span class="font-bold text-sky-800 text-xs">🎯 Practice Session</span>
-                                    ${isUnread ? `<span class="bg-sky-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">Unread</span>` : `<span class="text-[10px] text-emerald-600 font-bold">✓ Read</span>`}
+                                    <span class="text-xs font-bold text-rose-700">💬 Note from Parent/Child</span>
+                                    ${isUnread ? '<span class="bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider">Unread</span>' : ''}
                                 </div>
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <span class="text-[10px] text-slate-400 font-semibold">${new Date(l.date).toLocaleString()}</span>
-                                    <span class="text-[10px] font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-lg">${l.durationSeconds} sec</span>
+                                    ${isUnread ? `<button type="button" onclick="markNoteAsRead('${clientId}', '${l.id}')" class="bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] px-2.5 py-1 rounded-lg shadow-xs transition-colors">Mark as Read</button>` : ''}
+                                </div>
+                            </div>
+                            <p class="text-sm text-slate-700 font-semibold">${l.note || ''}</p>
+                        `;
+                    } else {
+                        const isUnread = l.read !== true;
+                        div.className = `p-3.5 rounded-2xl border transition-all ${
+                            isUnread ? 'bg-sky-50/80 border-sky-200' : 'bg-slate-50 border-slate-100'
+                        }`;
+                        div.innerHTML = `
+                            <div class="flex justify-between items-center gap-2 mb-1.5 flex-wrap">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-bold text-slate-800">🎯 ${l.listName || 'Practice Session'}</span>
+                                    ${isUnread ? '<span class="bg-sky-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider">Unread</span>' : ''}
+                                </div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-[10px] text-slate-400 font-semibold">${new Date(l.date).toLocaleString()}</span>
+                                    <span class="text-[10px] font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-lg">${formatDuration(l.durationSeconds)}</span>
                                     ${isUnread ? `<button type="button" onclick="markNoteAsRead('${clientId}', '${l.id}')" class="bg-sky-600 hover:bg-sky-700 text-white font-bold text-[11px] px-2.5 py-1 rounded-lg shadow-xs transition-colors">Mark as Read</button>` : ''}
                                 </div>
                             </div>
-                            <p class="text-xs text-slate-500 font-medium">Practiced: <span class="font-bold text-slate-700">${l.words ? l.words.join(', ') : ''}</span></p>
+                            <p class="text-xs text-slate-500 font-medium">Practiced: <span class="font-bold text-slate-700">${l.words && l.words.length > 0 ? l.words.join(', ') : 'None recorded'}</span></p>
                         `;
                     }
                     container.appendChild(div);
@@ -1495,7 +1743,7 @@
             }
             
             emojiPickerWindow = document.createElement('div');
-            emojiPickerWindow.className = "absolute bg-white shadow-xl border border-slate-200 rounded-2xl p-3 grid grid-cols-4 gap-2 z-50 animate-fade-in w-max left-1/2 transform -translate-x-1/2";
+            emojiPickerWindow.className = "absolute bg-white shadow-xl border border-slate-200 rounded-2xl p-3 grid grid-cols-4 gap-2 z-50 animate-fade-in w-max";
             EmojisList.forEach(e => {
                 const b = document.createElement('button');
                 b.type = 'button';
@@ -1765,7 +2013,7 @@
                     await addDoc(collection(db, 'clients'), payload);
                 }
                 
-                loadClinicianClients();
+                await loadClinicianClients();
                 navigate('clinicianDashboard');
             } catch (err) {
                 console.error(err);
@@ -1775,13 +2023,13 @@
         };
 
         window.deleteCurrentClient = async () => {
-            if(!editingClientId) return;
+            if (!editingClientId) return;
             window.showConfirm("Delete Client", "Are you sure you want to permanently delete this client?", async () => {
                 showLoading(true);
                 try {
                     await deleteDoc(doc(db, 'clients', editingClientId));
                     allClients = allClients.filter(c => c.id !== editingClientId);
-                    loadClinicianClients();
+                    await loadClinicianClients();
                     navigate('clinicianDashboard');
                 } catch (e) {
                     console.error(e);
